@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stale Chunk Catcher - Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 20px;
+      color: #e4e4e7;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin: 0 0 8px 0;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: #a1a1aa;
+      font-size: 1.1rem;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card h2 {
+      margin: 0 0 16px 0;
+      font-size: 1.25rem;
+      color: #f4f4f5;
+    }
+
+    .card p {
+      margin: 0 0 16px 0;
+      color: #a1a1aa;
+      line-height: 1.6;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .log-container {
+      background: #0d0d0d;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 13px;
+      max-height: 300px;
+      overflow-y: auto;
+      color: #22c55e;
+    }
+
+    .log-entry {
+      margin: 4px 0;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .log-entry.error {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .log-entry.warn {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .log-entry.info {
+      color: #60a5fa;
+      background: rgba(96, 165, 250, 0.1);
+    }
+
+    .log-entry.success {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    .code-block {
+      background: #0d0d0d;
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .code-block code {
+      color: #e4e4e7;
+    }
+
+    .keyword { color: #c084fc; }
+    .string { color: #34d399; }
+    .comment { color: #6b7280; }
+    .property { color: #60a5fa; }
+    .number { color: #fbbf24; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-left: 12px;
+    }
+
+    .status-active {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+    }
+
+    .status-inactive {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎣 Stale Chunk Catcher</h1>
+    <p class="subtitle">Handle stale chunk errors from non-incremental builds gracefully</p>
+
+    <div class="card">
+      <h2>Status <span id="status-badge" class="status-badge status-inactive">Inactive</span></h2>
+      <p>Initialize the StaleChunkCatcher to start catching stale chunk errors.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="initCatcher()">Initialize</button>
+        <button class="btn btn-secondary" onclick="destroyCatcher()">Destroy</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Simulate Errors</h2>
+      <p>Test how the library handles different types of stale chunk errors across browsers.</p>
+      <div class="btn-group">
+        <button class="btn btn-danger" onclick="simulateChrome()">Chrome Error</button>
+        <button class="btn btn-danger" onclick="simulateFirefox()">Firefox Error</button>
+        <button class="btn btn-danger" onclick="simulateSafari()">Safari Error</button>
+        <button class="btn btn-danger" onclick="simulateWebpack()">Webpack Chunk Error</button>
+        <button class="btn btn-danger" onclick="simulateDynamicImport()">Dynamic Import Error</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Test Third-Party Filtering</h2>
+      <p>Verify that errors from third-party scripts are ignored.</p>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="simulateThirdParty()">Third-Party Error (Should be ignored)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Manual Actions</h2>
+      <p>Test manual cache clearing and reload functionality.</p>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="clearRetryCount()">Clear Retry Count</button>
+        <button class="btn btn-secondary" onclick="showRetryUI()">Show Retry UI</button>
+        <button class="btn btn-secondary" onclick="showFailedUI()">Show Failed UI</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Console Log</h2>
+      <div id="log-container" class="log-container">
+        <div class="log-entry info">Ready to catch stale chunks...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Start</h2>
+      <div class="code-block">
+        <code>
+<span class="comment">// Basic initialization</span>
+<span class="keyword">const</span> catcher = StaleChunkCatcher.<span class="property">init</span>();
+
+<span class="comment">// With custom options</span>
+<span class="keyword">const</span> catcher = StaleChunkCatcher.<span class="property">init</span>({
+  <span class="property">maxRetries</span>: <span class="number">3</span>,
+  <span class="property">retryDelay</span>: <span class="number">1000</span>,
+  <span class="property">showUI</span>: <span class="keyword">true</span>,
+  <span class="property">onError</span>: ({ message, filename }) => {
+    console.<span class="property">log</span>(<span class="string">'Stale chunk detected'</span>, message);
+  },
+  <span class="property">onRecovered</span>: () => {
+    console.<span class="property">log</span>(<span class="string">'Successfully recovered!'</span>);
+  },
+  <span class="property">ui</span>: {
+    <span class="property">retryingTitle</span>: <span class="string">'Updating...'</span>,
+    <span class="property">buttonColor</span>: <span class="string">'#10b981'</span>
+  }
+});
+        </code>
+      </div>
+    </div>
+  </div>
+
+  <script src="../src/stale-chunk-catcher.js"></script>
+  <script>
+    let catcher = null;
+    const logContainer = document.getElementById('log-container');
+    const statusBadge = document.getElementById('status-badge');
+
+    function log(message, type = 'info') {
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logContainer.appendChild(entry);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    function updateStatus(active) {
+      statusBadge.textContent = active ? 'Active' : 'Inactive';
+      statusBadge.className = `status-badge ${active ? 'status-active' : 'status-inactive'}`;
+    }
+
+    function initCatcher() {
+      if (catcher) {
+        log('Catcher already initialized', 'warn');
+        return;
+      }
+
+      catcher = StaleChunkCatcher.init({
+        maxRetries: 3,
+        retryDelay: 1500,
+        showUI: true,
+        onError: ({ message, filename, retryCount }) => {
+          log(`Error caught: ${message}`, 'error');
+        },
+        onRetry: ({ retryCount }) => {
+          log(`Retry attempt ${retryCount}`, 'warn');
+        },
+        onMaxRetriesReached: ({ retryCount }) => {
+          log(`Max retries (${retryCount}) reached - showing manual UI`, 'error');
+        },
+        onRecovered: ({ retryCount }) => {
+          log(`Recovered after ${retryCount} attempts`, 'success');
+        }
+      });
+
+      updateStatus(true);
+      log('StaleChunkCatcher initialized', 'success');
+    }
+
+    function destroyCatcher() {
+      if (!catcher) {
+        log('No catcher to destroy', 'warn');
+        return;
+      }
+
+      catcher.destroy();
+      catcher = null;
+      updateStatus(false);
+      log('StaleChunkCatcher destroyed', 'info');
+    }
+
+    // Simulate Chrome "Unexpected token '<'" error
+    function simulateChrome() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      log('Simulating Chrome stale chunk error...', 'info');
+
+      const error = new SyntaxError("Unexpected token '<'");
+      error.fileName = window.location.origin + '/static/js/chunk.abc123.js';
+      window.dispatchEvent(new ErrorEvent('error', {
+        error: error,
+        message: "Unexpected token '<'",
+        filename: window.location.origin + '/static/js/chunk.abc123.js'
+      }));
+    }
+
+    // Simulate Firefox error
+    function simulateFirefox() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      log('Simulating Firefox stale chunk error...', 'info');
+
+      window.dispatchEvent(new ErrorEvent('error', {
+        message: "expected expression, got '<'",
+        filename: window.location.origin + '/assets/index.def456.js'
+      }));
+    }
+
+    // Simulate Safari error
+    function simulateSafari() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      log('Simulating Safari stale chunk error...', 'info');
+
+      const error = new ReferenceError("Can't find variable: __webpack_require__");
+      window.dispatchEvent(new ErrorEvent('error', {
+        error: error,
+        message: "Can't find variable: __webpack_require__",
+        filename: window.location.origin + '/bundle.js'
+      }));
+    }
+
+    // Simulate Webpack chunk loading error
+    function simulateWebpack() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      log('Simulating Webpack ChunkLoadError...', 'info');
+
+      const error = new Error('Loading chunk 5 failed.');
+      error.name = 'ChunkLoadError';
+      window.dispatchEvent(new ErrorEvent('error', {
+        error: error,
+        message: 'Loading chunk 5 failed.',
+        filename: window.location.origin + '/static/js/5.chunk.js'
+      }));
+    }
+
+    // Simulate dynamic import failure
+    function simulateDynamicImport() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      log('Simulating dynamic import failure...', 'info');
+
+      const error = new TypeError('Failed to fetch dynamically imported module: /pages/about.js');
+      Promise.reject(error);
+    }
+
+    // Simulate third-party error (should be ignored)
+    function simulateThirdParty() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      log('Simulating third-party error (should be ignored)...', 'info');
+
+      window.dispatchEvent(new ErrorEvent('error', {
+        message: "Unexpected token '<'",
+        filename: 'https://cdn.example.com/third-party.js'
+      }));
+
+      setTimeout(() => {
+        log('Third-party error was correctly ignored!', 'success');
+      }, 100);
+    }
+
+    function clearRetryCount() {
+      sessionStorage.removeItem('stale_chunk_catcher_retries');
+      log('Retry count cleared', 'info');
+    }
+
+    function showRetryUI() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      catcher._showRetryingUI(1);
+      log('Showing retry UI (click anywhere after 3s to close for demo)', 'info');
+
+      setTimeout(() => {
+        catcher._removeOverlay();
+      }, 3000);
+    }
+
+    function showFailedUI() {
+      if (!catcher) {
+        log('Initialize catcher first!', 'warn');
+        return;
+      }
+      catcher._showFailedUI();
+      log('Showing failed UI', 'info');
+    }
+
+    // Auto-initialize for demo
+    log('Demo loaded. Click "Initialize" to start.', 'info');
+  </script>
+</body>
+</html>

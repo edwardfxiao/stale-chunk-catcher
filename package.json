@@ -1,0 +1,51 @@
+{
+  "name": "stale-chunk-catcher",
+  "version": "1.0.0",
+  "description": "Gracefully handle stale chunk errors from non-incremental builds. Automatically detects missing bundle errors, clears caches/service workers, and retries with user-friendly UI.",
+  "main": "src/stale-chunk-catcher.js",
+  "module": "src/stale-chunk-catcher.js",
+  "unpkg": "dist/stale-chunk-catcher.min.js",
+  "jsdelivr": "dist/stale-chunk-catcher.min.js",
+  "types": "types/index.d.ts",
+  "files": [
+    "src",
+    "dist",
+    "types"
+  ],
+  "scripts": {
+    "build": "npm run build:minify",
+    "build:minify": "terser src/stale-chunk-catcher.js -o dist/stale-chunk-catcher.min.js -c -m",
+    "demo": "npx serve .",
+    "test": "echo \"Tests not yet configured\" && exit 0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yourusername/stale-chunk-catcher.git"
+  },
+  "keywords": [
+    "chunk",
+    "stale",
+    "webpack",
+    "vite",
+    "bundle",
+    "error",
+    "handler",
+    "cache",
+    "service-worker",
+    "workbox",
+    "spa",
+    "deployment",
+    "lazy-loading",
+    "code-splitting",
+    "recovery"
+  ],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/yourusername/stale-chunk-catcher/issues"
+  },
+  "homepage": "https://github.com/yourusername/stale-chunk-catcher#readme",
+  "devDependencies": {
+    "terser": "^5.24.0"
+  }
+}

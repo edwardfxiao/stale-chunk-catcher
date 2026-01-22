@@ -1,0 +1,98 @@
+/**
+ * Stale Chunk Catcher - Standalone CSS
+ * Use this if you want to customize styles externally
+ */
+
+.scc-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.scc-overlay.scc-visible {
+  opacity: 1;
+}
+
+.scc-content {
+  text-align: center;
+  padding: 40px;
+  max-width: 400px;
+}
+
+.scc-title {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+}
+
+.scc-message {
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0 0 24px 0;
+  opacity: 0.85;
+}
+
+.scc-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: scc-spin 1s linear infinite;
+  margin: 0 auto 24px;
+}
+
+@keyframes scc-spin {
+  to { transform: rotate(360deg); }
+}
+
+.scc-retry-count {
+  color: #ffffff;
+  font-size: 14px;
+  opacity: 0.6;
+  margin-top: 8px;
+}
+
+.scc-button {
+  background: #3b82f6;
+  color: #ffffff;
+  border: none;
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scc-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.scc-button:active {
+  transform: translateY(0);
+}
+
+.scc-icon-warning {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 24px;
+}
+
+.scc-icon-warning svg {
+  width: 100%;
+  height: 100%;
+}
